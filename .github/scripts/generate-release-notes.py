@@ -23,13 +23,15 @@ CATEGORIES = [
 COMMIT_TYPE_PATTERN = re.compile(
     r"^(?P<type>[a-zA-Z]+)(?:\([^)]+\))?(?P<breaking>!)?:"
 )
+GITHUB_MENTION_PATTERN = re.compile(r"@(?=[A-Za-z0-9])")
 
 
 def run_git(*args: str, check: bool = True) -> str:
     result = subprocess.run(
         ["git", *args],
         check=False,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
@@ -77,6 +79,10 @@ def categorize_commit(subject: str, message: str) -> str:
     return "others"
 
 
+def escape_github_mentions(text: str) -> str:
+    return GITHUB_MENTION_PATTERN.sub("&#64;", text)
+
+
 def collect_commits(rev_range: str, repo_url: str) -> dict[str, list[str]]:
     grouped = {key: [] for key, _ in CATEGORIES}
     commits = [
@@ -89,7 +95,9 @@ def collect_commits(rev_range: str, repo_url: str) -> dict[str, list[str]]:
         message = run_git("show", "-s", "--format=%B", commit, check=False)
         subject = next((line.strip() for line in message.splitlines() if line.strip()), commit[:7])
         category = categorize_commit(subject, message)
-        grouped[category].append(f"- {subject} ([{commit[:7]}]({repo_url}/commit/{commit}))")
+        grouped[category].append(
+            f"- {escape_github_mentions(subject)} ([{commit[:7]}]({repo_url}/commit/{commit}))"
+        )
 
     return grouped
 
