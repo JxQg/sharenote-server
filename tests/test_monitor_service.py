@@ -1,13 +1,16 @@
 import unittest
 import os
 import shutil
+import time
 from unittest.mock import patch, MagicMock
 from app.services.monitor_service import MonitorService
+from app.services.cache_service import cache_service
 
 class TestMonitorService(unittest.TestCase):
     def setUp(self):
         """每个测试前的设置"""
         self.monitor_service = MonitorService()
+        cache_service.clear()
         self.test_dir = 'test_static'
         os.makedirs(self.test_dir, exist_ok=True)
         
@@ -16,38 +19,25 @@ class TestMonitorService(unittest.TestCase):
         if os.path.exists(self.test_dir):
             shutil.rmtree(self.test_dir)
             
-    @patch('psutil.cpu_percent')
-    @patch('psutil.virtual_memory')
-    @patch('psutil.disk_usage')
-    @patch('psutil.Process')
-    def test_get_system_stats(self, mock_process, mock_disk, mock_memory, mock_cpu):
+    @patch('app.services.monitor_service.shutil.disk_usage')
+    def test_get_system_stats(self, mock_disk):
         """测试系统状态获取功能"""
-        # 配置模拟对象
-        mock_cpu.return_value = 45.2
-        
-        mock_memory.return_value = MagicMock(
-            total=1024*1024*1024,  # 1GB
-            available=512*1024*1024,  # 512MB
-            percent=50.0
-        )
-        
+        self.monitor_service._start_time = time.time() - 10
         mock_disk.return_value = MagicMock(
             total=10*1024*1024*1024,  # 10GB
             used=3*1024*1024*1024,   # 3GB
             free=7*1024*1024*1024,   # 7GB
             percent=30.0
         )
-        
-        mock_process.return_value = MagicMock(
-            cpu_percent=lambda: 5.0,
-            memory_percent=lambda: 2.5,
-            num_threads=lambda: 4,
-            open_files=lambda: [],
-            connections=lambda: []
-        )
-        
-        # 获取系统状态
-        stats = self.monitor_service.get_system_stats()
+
+        with patch.object(self.monitor_service, '_read_cpu_percent', return_value=45.2), \
+             patch.object(self.monitor_service, '_read_meminfo', return_value={
+                 'total': 1024*1024*1024,
+                 'available': 512*1024*1024,
+                 'percent': 50.0
+             }), \
+             patch.object(self.monitor_service, '_read_process_mem_percent', return_value=2.5):
+            stats = self.monitor_service.get_system_stats()
         
         # 验证结果
         self.assertIsInstance(stats, dict)
@@ -75,9 +65,9 @@ class TestMonitorService(unittest.TestCase):
         
         # 验证进程信息
         process = stats['process']
-        self.assertEqual(process['cpu_percent'], 5.0)
+        self.assertEqual(process['cpu_percent'], 0.0)
         self.assertEqual(process['memory_percent'], 2.5)
-        self.assertEqual(process['threads'], 4)
+        self.assertEqual(process['threads'], 0)
         self.assertEqual(process['open_files'], 0)
         self.assertEqual(process['connections'], 0)
         

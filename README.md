@@ -93,6 +93,18 @@ docker-compose up -d
 4. 设置 API Key 为你在 settings.toml 中配置的 secret_api_key
 5. 完成配置后即可通过命令面板使用 "Share Note" 命令分享笔记
 
+## 文件夹分层说明
+
+服务端第一版采用“展示分层”方案，不改变官方 Share Note 插件协议，也不改变真实分享链接。笔记 HTML 仍保存为 `static/{slug}.html`，附件仍保存到 `static/notes/{slug}/assets/`，左侧文档树会根据发布标题里的 `/` 自动分组。
+
+推荐在插件设置中将 Note title source 设置为 Frontmatter property，然后在笔记 frontmatter 中配置：
+
+```yaml
+share_title: Projects/A/部署记录
+```
+
+发布后文档树会显示为 `Projects > A > 部署记录`，但公开 URL 仍是扁平的 `/{slug}`。中间文件夹只是导航分组，不会生成独立页面，避免影响旧链接、删除逻辑和官方插件兼容性。
+
 ## 目录结构说明
 ```
 sharenote-server/

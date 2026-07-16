@@ -1,4 +1,5 @@
 import os
+import shutil
 import time
 from typing import Dict, Any
 from app.services.cache_service import cache
@@ -15,6 +16,9 @@ class MonitorService:
 
     def _read_cpu_percent(self, interval: float = 0.1) -> float:
         """从 /proc/stat 计算 CPU 使用率"""
+        if not os.path.exists('/proc/stat'):
+            return 0.0
+
         def _stat():
             with open('/proc/stat') as f:
                 parts = f.readline().split()
@@ -30,6 +34,9 @@ class MonitorService:
 
     def _read_meminfo(self) -> Dict[str, Any]:
         """从 /proc/meminfo 读取内存信息"""
+        if not os.path.exists('/proc/meminfo'):
+            return {'total': 0, 'available': 0, 'percent': 0.0}
+
         info = {}
         with open('/proc/meminfo') as f:
             for line in f:
@@ -61,11 +68,11 @@ class MonitorService:
     def get_system_stats(self) -> Dict[str, Any]:
         """获取系统状态信息"""
         mem = self._read_meminfo()
-        root = os.path.splitdrive(os.path.abspath(os.getcwd()))[1] or '/'
-        vfs = os.statvfs(root)
-        disk_total = vfs.f_frsize * vfs.f_blocks
-        disk_free = vfs.f_frsize * vfs.f_bfree
-        disk_used = disk_total - disk_free
+        root = os.path.abspath(os.getcwd())
+        disk = shutil.disk_usage(root)
+        disk_total = disk.total
+        disk_used = disk.used
+        disk_free = disk.free
         return {
             'uptime': int(time.time() - self._start_time),
             'cpu_usage': self._read_cpu_percent(),

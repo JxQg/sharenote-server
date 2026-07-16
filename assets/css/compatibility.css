@@ -62,7 +62,8 @@
 /* 键盘导航优化 */
 .toc-link:focus-visible,
 .nav-sidebar a:focus-visible,
-.tree-item .doc-link:focus-visible {
+.tree-item-link:focus-visible,
+.folder-header:focus-visible {
     background: var(--theme-hover);
     color: var(--theme-accent);
 }

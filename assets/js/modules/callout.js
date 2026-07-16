@@ -1,3 +1,5 @@
+import { getIconSymbol } from './icons.js';
+
 const CALLOUT_TYPES = {
     note:       { icon: 'info',           color: '#0ea5e9' },
     info:       { icon: 'info',           color: '#0ea5e9' },
@@ -48,6 +50,38 @@ function parseCalloutMarker(firstLine) {
     };
 }
 
+function createCalloutTitle(info, config) {
+    const titleEl = document.createElement('div');
+    titleEl.className = 'callout-title';
+    titleEl.style.color = config.color;
+
+    const iconContainer = document.createElement('span');
+    iconContainer.className = 'callout-icon-container';
+
+    const icon = document.createElement('span');
+    icon.className = 'callout-icon-fallback';
+    icon.dataset.shareNoteLucide = config.icon;
+    icon.textContent = getIconSymbol(config.icon);
+    icon.setAttribute('aria-hidden', 'true');
+    iconContainer.appendChild(icon);
+
+    const titleText = document.createElement('span');
+    titleText.className = 'callout-title-text';
+    titleText.textContent = info.title;
+
+    titleEl.appendChild(iconContainer);
+    titleEl.appendChild(titleText);
+
+    if (info.collapsible) {
+        const fold = document.createElement('span');
+        fold.className = 'callout-fold';
+        fold.textContent = info.collapsed ? '▶' : '▼';
+        titleEl.appendChild(fold);
+    }
+
+    return titleEl;
+}
+
 export function initCallouts() {
     document.querySelectorAll('.markdown-body blockquote').forEach(quote => {
         // 找到第一个文本节点或 <p> 中的第一行
@@ -66,14 +100,7 @@ export function initCallouts() {
         if (info.collapsed) quote.classList.add('is-collapsed');
 
         // 标题行
-        const titleEl = document.createElement('div');
-        titleEl.className = 'callout-title';
-        titleEl.style.color = config.color;
-        titleEl.innerHTML = `
-            <span class="callout-icon-container"><i data-share-note-lucide="${config.icon}"></i></span>
-            <span class="callout-title-text">${info.title}</span>
-            ${info.collapsible ? '<span class="callout-fold">' + (info.collapsed ? '▶' : '▼') + '</span>' : ''}
-        `;
+        const titleEl = createCalloutTitle(info, config);
 
         // 移除原始标记文字（第一个 <p> 的第一行）
         if (firstP) {

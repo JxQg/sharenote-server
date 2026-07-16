@@ -281,41 +281,69 @@ def delete_note_assets(filename: str):
     # 清除相关缓存
     cache_service.delete(f"note_assets:{filename}")
 
+def split_display_path(title: str) -> list[str]:
+    """将展示标题拆成虚拟文件夹路径，不影响真实存储路径。"""
+    normalized = str(title or 'Untitled').replace('\\', '/')
+    parts = [part.strip() for part in normalized.split('/') if part.strip()]
+    return parts or ['Untitled']
+
+
+def natural_sort_key(value: str):
+    """按拼音和数字自然排序，保证中英文标题都有稳定顺序。"""
+    pinyin = ' '.join(lazy_pinyin(str(value or ''))).lower()
+    parts = re.split(r'(\d+)', pinyin)
+    return tuple((0, int(part)) if part.isdigit() else (1, part) for part in parts)
+
+
+def sort_tree_nodes(nodes):
+    """根级 index 优先，其余同级文件夹在前，再按标题自然排序。"""
+    nodes.sort(key=lambda node: (
+        0 if node.get('url') == '/index' else 1,
+        0 if node.get('isFolder') else 1,
+        natural_sort_key(node.get('title', ''))
+    ))
+    for node in nodes:
+        if node.get('isFolder'):
+            sort_tree_nodes(node.get('children', []))
+    return nodes
+
+
 @cache(ttl=300)
 def organize_notes_by_folder(notes):
-    """将笔记按文件夹结构组织"""
+    """将笔记按展示标题中的 / 组织成虚拟文件夹树。"""
     tree = []
     folders = {}
-    
+
     for note in notes:
-        path_parts = note['title'].split('/')
+        raw_title = note.get('title') or 'Untitled'
+        path_parts = split_display_path(raw_title)
+        display_path = '/'.join(path_parts)
         current_level = tree
-        
-        # 如果有路径分隔符，创建文件夹结构
-        if len(path_parts) > 1:
-            for i, part in enumerate(path_parts[:-1]):
-                folder_path = '/'.join(path_parts[:i+1])
-                
-                # 检查文件夹是否已存在
-                if folder_path not in folders:
-                    new_folder = {
-                        'title': part,
-                        'isFolder': True,
-                        'children': []
-                    }
-                    folders[folder_path] = new_folder
-                    current_level.append(new_folder)
-                
-                current_level = folders[folder_path]['children']
-            
-            # 添加文件到最后一级文件夹
-            note['title'] = path_parts[-1]
-            current_level.append(note)
-        else:
-            # 没有路径分隔符的直接添加到根级别
-            tree.append(note)
-    
-    return tree
+
+        for i, part in enumerate(path_parts[:-1]):
+            folder_path = '/'.join(path_parts[:i + 1])
+            if folder_path not in folders:
+                folder = {
+                    'title': part,
+                    'path': folder_path,
+                    'isFolder': True,
+                    'children': []
+                }
+                folders[folder_path] = folder
+                current_level.append(folder)
+
+            current_level = folders[folder_path]['children']
+
+        display_title = path_parts[-1]
+        current_level.append({
+            **note,
+            'title': display_title,
+            'displayTitle': display_title,
+            'path': display_path,
+            'isFolder': False
+        })
+
+    return sort_tree_nodes(tree)
 
 def convert_obsidian_images(content: str, doc_filename: str) -> str:
     """将Obsidian格式的图片链接转换为HTML格式，并调整为正确的存储路径
