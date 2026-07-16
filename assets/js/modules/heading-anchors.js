@@ -1,3 +1,11 @@
+const HEADING_SELECTOR = '.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4';
+
+function getHeadingTitle(heading) {
+    const clone = heading.cloneNode(true);
+    clone.querySelectorAll('.heading-anchor').forEach(anchor => anchor.remove());
+    return clone.textContent.trim();
+}
+
 function slugifyHeading(text) {
     return text
         .toString()
@@ -20,24 +28,29 @@ function ensureUniqueId(baseId, usedIds) {
 }
 
 export function initHeadingAnchors() {
+    const headings = Array.from(document.querySelectorAll(HEADING_SELECTOR));
+    const headingIds = new Set(headings.map(heading => heading.id).filter(Boolean));
     const usedIds = new Set(
         Array.from(document.querySelectorAll('[id]'))
             .map(element => element.id)
-            .filter(Boolean)
+            .filter(id => id && !headingIds.has(id))
     );
 
-    document.querySelectorAll('.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4')
-        .forEach(heading => {
-            if (!heading.id) {
-                heading.id = ensureUniqueId(slugifyHeading(heading.textContent), usedIds);
-            }
-            if (heading.querySelector('.heading-anchor')) return;
+    headings.forEach(heading => {
+        const title = getHeadingTitle(heading);
+        if (heading.id) {
+            heading.id = ensureUniqueId(heading.id, usedIds);
+        } else {
+            heading.id = ensureUniqueId(slugifyHeading(title), usedIds);
+        }
 
-            const anchor = document.createElement('a');
-            anchor.className = 'heading-anchor';
-            anchor.href = `#${heading.id}`;
-            anchor.textContent = '#';
-            anchor.setAttribute('aria-label', `链接到 ${heading.textContent.trim()}`);
-            heading.appendChild(anchor);
-        });
+        if (heading.querySelector('.heading-anchor')) return;
+
+        const anchor = document.createElement('a');
+        anchor.className = 'heading-anchor';
+        anchor.href = `#${heading.id}`;
+        anchor.textContent = '#';
+        anchor.setAttribute('aria-label', `链接到 ${title}`);
+        heading.appendChild(anchor);
+    });
 }

@@ -1,6 +1,6 @@
 import logging
 from flask import Blueprint, request, jsonify
-from app.services import search_service
+from app.services.search_service import search_service
 
 search_bp = Blueprint('search', __name__)
 

@@ -1,66 +1,75 @@
 <!DOCTYPE html>
-<html data-theme="light">
+<html lang="zh-CN" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- DNS预解析 -->
     <link rel="dns-prefetch" href="//TEMPLATE_ASSETS_WEBROOT">
-    <!-- 预加载关键CSS -->
-    <link rel="preload" href="/assets/css/layout.css" as="style">
-    <link rel="preload" href="/assets/css/share-note.css" as="style">
-    <link rel="preload" href="/assets/css/markdown.css" as="style">
-    <link rel="preload" href="TEMPLATE_CSS" as="style">
     <link rel="preload" href="/assets/css/theme.css" as="style">
-    <!-- 预加载关键JS -->
+    <link rel="preload" href="/assets/css/layout.css" as="style">
+    <link rel="preload" href="/assets/css/markdown.css" as="style">
+    <link rel="preload" href="/assets/css/share-note.css" as="style">
     <link rel="preload" href="/assets/js/app.js" as="script">
     <title>TEMPLATE_TITLE</title>
     TEMPLATE_OG_TITLE
     TEMPLATE_META_DESCRIPTION
     <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
-    <link rel="stylesheet" href="/assets/css/layout.css">
-    <link rel="stylesheet" href="/assets/css/share-note.css">
-    <link rel="stylesheet" href="/assets/css/markdown.css">
-    <link rel="stylesheet" href="TEMPLATE_CSS">
     <link rel="stylesheet" href="/assets/css/theme.css">
-    <link rel="stylesheet" href="/assets/css/astro-animations.css">
+    <link rel="stylesheet" href="/assets/css/layout.css">
+    <link rel="stylesheet" href="/assets/css/markdown.css">
+    <link rel="stylesheet" href="/assets/css/share-note.css">
     <link rel="stylesheet" href="/assets/css/mobile-responsive.css">
     <link rel="stylesheet" href="/assets/css/compatibility.css">
     <script type="module" src="/assets/js/app.js"></script>
 </head>
 <body TEMPLATE_BODY>
+    <a class="skip-to-content" href="#main-content">跳到正文</a>
+
     <div class="container">
-        <nav class="nav-sidebar">
+        <nav class="nav-sidebar" aria-label="文档导航">
             <div class="logo">
-                <a href="/" style="justify-content: center; text-align: center;">
-                    TEMPLATE_SERVER_NAME
-                </a>
+                <a href="/" class="site-title">TEMPLATE_SERVER_NAME</a>
             </div>
-            <div id="doc-tree"></div>
+
+            <div class="sidebar-search" role="search">
+                <label class="sr-only" for="doc-search">搜索笔记</label>
+                <input id="doc-search" class="search-input" type="search" autocomplete="off" placeholder="搜索笔记">
+                <div id="search-results" class="search-results" role="listbox" aria-label="搜索结果"></div>
+            </div>
+
+            <div class="sidebar-section-title">笔记</div>
+            <div id="doc-tree" class="doc-tree" aria-live="polite"></div>
+
+            <div class="sidebar-footer">
+                <button type="button" id="theme-toggle" class="theme-toggle" data-theme-toggle aria-label="切换明暗主题">
+                    <span class="theme-icon" aria-hidden="true">◐</span>
+                    <span>切换主题</span>
+                </button>
+            </div>
         </nav>
-        
-        <main class="content">
+
+        <main id="main-content" class="content" tabindex="-1">
             <article class="markdown-body">
                 <nav class="breadcrumbs" aria-label="当前位置">
-                    <a href="/" class="home-link" style="justify-content: center;">
-                        首页
-                    </a>
+                    <a href="/" class="home-link">首页</a>
                     <span class="separator">/</span>
                     <span class="current">TEMPLATE_TITLE</span>
                 </nav>
                 TEMPLATE_NOTE_CONTENT
             </article>
         </main>
-        
-        <aside class="toc-sidebar">
-            <div class="toc-header">目录</div>
+
+        <aside class="toc-sidebar" aria-label="本页目录">
+            <div class="toc-header">本页目录</div>
             <div id="toc"></div>
         </aside>
     </div>
-    
-    <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="导航菜单">
-        <span>菜单</span>
-    </button>
 
+    <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="打开导航" aria-controls="doc-tree" aria-expanded="false">
+        <span aria-hidden="true">☰</span>
+    </button>
+    <button type="button" class="mobile-toc-toggle" id="mobile-toc-toggle" aria-label="打开目录" aria-controls="toc" aria-expanded="false">
+        <span aria-hidden="true">#</span>
+    </button>
     <div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
 </body>
 </html>
