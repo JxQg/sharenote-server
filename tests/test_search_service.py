@@ -8,6 +8,9 @@ class TestSearchService(unittest.TestCase):
     def setUp(self):
         """每个测试前的设置"""
         self.search_service = SearchService()
+        self.search_service._index = {}
+        self.search_service._indexed = False
+        self.search_service._indexed_path = None
         self.test_dir = 'test_static'
         os.makedirs(self.test_dir, exist_ok=True)
         

@@ -13,6 +13,7 @@ class SearchService:
             cls._instance = super(SearchService, cls).__new__(cls)
             cls._instance._index = {}       # word -> [{title, url, text}]
             cls._instance._indexed = False
+            cls._instance._indexed_path = None
         return cls._instance
 
     def rebuild_index(self, path: str = 'static') -> None:
@@ -22,6 +23,7 @@ class SearchService:
         if not os.path.exists(path):
             self._index = index
             self._indexed = True
+            self._indexed_path = path
             return
 
         for root, _, files in os.walk(path):
@@ -54,10 +56,11 @@ class SearchService:
 
         self._index = index
         self._indexed = True
+        self._indexed_path = path
         logging.info(f"搜索索引构建完成，共 {len(index)} 个词条")
 
     def _ensure_index(self, path: str = 'static') -> None:
-        if not self._indexed:
+        if not self._indexed or self._indexed_path != path:
             self.rebuild_index(path)
 
     def search_notes(self, query: str, path: str = 'static') -> List[Dict]:
@@ -76,7 +79,7 @@ class SearchService:
             matched = {doc['url']: doc for doc in self._index.get(word, [])}
             # 也支持包含该词的超集（前缀匹配）
             for indexed_word, docs in self._index.items():
-                if indexed_word.startswith(word) and indexed_word != word:
+                if word in indexed_word and indexed_word != word:
                     for doc in docs:
                         matched[doc['url']] = doc
             candidate_sets.append(matched)
@@ -97,9 +100,25 @@ class SearchService:
                 'title': doc['title'],
                 'url': url,
                 'preview': preview,
+                'highlight': self._find_highlights(doc['text'], query_lower),
             })
 
         return sorted(results, key=lambda x: x['title'].lower())
+
+    def _find_highlights(self, content: str, query: str) -> List[Dict]:
+        """返回查询词在正文中的所有位置，供前端高亮使用。"""
+        highlights = []
+        content_lower = content.lower()
+        start = 0
+
+        while True:
+            index = content_lower.find(query, start)
+            if index == -1:
+                break
+            highlights.append({'start': index, 'length': len(query)})
+            start = index + len(query)
+
+        return highlights
 
     def _generate_preview(self, content: str, query: str, context_length: int = 100) -> str:
         """生成搜索结果预览"""

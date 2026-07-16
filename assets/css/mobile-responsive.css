@@ -103,7 +103,7 @@
         align-items: center;
     }
 
-    .tree-item .doc-link {
+    .tree-item-link {
         padding: 0.5rem 0.75rem;
         min-height: 44px;
     }
@@ -139,14 +139,14 @@
     /* 移除不必要的 transform */
     .toc-link:hover,
     .nav-sidebar a:hover,
-    .tree-item .doc-link:hover {
+    .tree-item-link:hover {
         transform: none;
     }
 
     /* active 状态替代 hover */
     .toc-link:active,
     .nav-sidebar a:active,
-    .tree-item .doc-link:active {
+    .tree-item-link:active {
         background: var(--theme-hover);
         color: var(--theme-accent);
     }

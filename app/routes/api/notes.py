@@ -3,6 +3,7 @@ import logging
 import json
 import glob
 import re
+from html import unescape
 from flask import Blueprint, request, abort, jsonify
 from app.utils.auth import require_auth
 from app.services.note_service import cook_note, handle_note_assets, delete_note_assets, organize_notes_by_folder
@@ -160,9 +161,9 @@ def init_routes(limiter=None):
                 try:
                     with open(file, 'r', encoding='utf-8') as f:
                         content = f.read()
-                        title_match = re.search(r'<title>(.*?)</title>', content)
+                        title_match = re.search(r'<title>(.*?)</title>', content, re.IGNORECASE | re.DOTALL)
                         if title_match:
-                            title = title_match.group(1)
+                            title = unescape(title_match.group(1).strip())
                 except Exception as e:
                     logging.warning(f"Error reading title from {file}: {e}")
 
