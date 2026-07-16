@@ -73,8 +73,7 @@ def cook_note(data):
     )
     
     # 添加CSS路径
-    theme_css_path = '/static/theme.css' if os.path.isfile('static/theme.css') else '/assets/css/theme.css'
-    html = html.replace('TEMPLATE_CSS', theme_css_path)
+    html = html.replace('TEMPLATE_CSS', '')
     
     # 添加服务器URL
     html = html.replace('TEMPLATE_ASSETS_WEBROOT', config.get('server.server_url'))

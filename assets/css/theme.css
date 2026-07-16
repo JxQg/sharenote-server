@@ -1,373 +1,114 @@
 :root {
-    /* Astro 核心色彩 */
-    --astro-accent-blue: #3245ff;
-    --astro-accent-purple: #bc52ee;
-    --astro-bg-primary: #0d0f14;
-    --astro-bg-secondary: #17181c;
-    --astro-bg-tertiary: #23262f;
-    --astro-glass-bg: rgba(44, 44, 44, 0.3);
-    --astro-glass-border: rgba(255, 255, 255, 0.1);
+    color-scheme: light;
+    --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
-    /* Astro 渐变 */
-    --astro-gradient-primary: linear-gradient(135deg, #3245ff 0%, #bc52ee 100%);
-    --astro-gradient-subtle: linear-gradient(135deg, rgba(50, 69, 255, 0.1) 0%, rgba(188, 82, 238, 0.1) 100%);
-    --astro-gradient-bg: radial-gradient(ellipse at top, rgba(50, 69, 255, 0.15), transparent 50%);
+    --color-bg: #f6f7f9;
+    --color-panel: #ffffff;
+    --color-panel-muted: #f1f4f8;
+    --color-text: #20242a;
+    --color-text-muted: #667085;
+    --color-text-subtle: #98a2b3;
+    --color-border: #d9dee7;
+    --color-border-soft: #e8ecf2;
+    --color-accent: #2f6fed;
+    --color-accent-strong: #2459c8;
+    --color-accent-soft: #e8f0ff;
+    --color-danger: #d92d20;
+    --color-code-bg: #f3f5f8;
+    --color-code-text: #1f2937;
+    --color-shadow: rgba(16, 24, 40, 0.08);
 
-    /* Astro 阴影 */
-    --astro-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
-    --astro-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.15);
-    --astro-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.2);
-    --astro-shadow-glow: 0 0 24px rgba(188, 82, 238, 0.3);
-    --astro-shadow-glow-blue: 0 0 24px rgba(50, 69, 255, 0.3);
+    --theme-bg: var(--color-panel);
+    --theme-bg-subtle: var(--color-bg);
+    --theme-bg-offset: var(--color-panel-muted);
+    --theme-sidebar-bg: var(--color-panel);
+    --theme-text: var(--color-text);
+    --theme-text-light: var(--color-text-muted);
+    --theme-text-lighter: var(--color-text-subtle);
+    --theme-text-accent: var(--color-accent);
+    --theme-accent: var(--color-accent);
+    --theme-accent-secondary: var(--color-accent-strong);
+    --theme-border: var(--color-border);
+    --theme-hover: var(--color-accent-soft);
+    --theme-code-bg: var(--color-code-bg);
+    --theme-code-color: var(--color-code-text);
+    --theme-code-inline-bg: #edf2ff;
+    --theme-callout-bg: #f7f9fc;
 
-    /* 浅色主题变量 */
-    --theme-accent: #3245ff;
-    --theme-accent-secondary: #bc52ee;
-    --theme-text-accent: #3245ff;
-    --theme-text: #1a1a1a;
-    --theme-text-light: #64748b;
-    --theme-text-lighter: #94a3b8;
-    --theme-bg: #ffffff;
-    --theme-bg-subtle: #f8fafc;
-    --theme-bg-offset: #f1f5f9;
-    --theme-border: #e2e8f0;
-    --theme-code-bg: #f8fafc;
-    --theme-code-color: #1e293b;
-    --theme-code-inline-bg: #e0e7ff;
-    --theme-callout-bg: rgba(50, 69, 255, 0.05);
-    --theme-sidebar-bg: rgba(248, 250, 252, 0.8);
-    --theme-hover: rgba(50, 69, 255, 0.08);
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 8px;
+    --shadow-sm: 0 1px 2px var(--color-shadow);
+    --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.10);
+    --transition-fast: 140ms ease;
 
-    /* 浅色主题阴影 */
-    --theme-shadow-sm: 0 2px 8px rgba(50, 69, 255, 0.08);
-    --theme-shadow-md: 0 4px 16px rgba(50, 69, 255, 0.12);
-    --theme-shadow-lg: 0 8px 32px rgba(50, 69, 255, 0.16);
-
-    /* Astro 动画 */
-    --transition-speed-fast: 0.2s;
-    --transition-speed: 0.4s;
-    --transition-speed-slow: 0.6s;
-    --transition-timing: cubic-bezier(.23, 1, .32, 1);
-
-    /* 布局 */
-    --sidebar-width: 280px;
-
-    /* 字重 */
-    --font-weight-light: 300;
-    --font-weight-regular: 400;
-    --font-weight-medium: 500;
-    --font-weight-semibold: 600;
-    --font-weight-bold: 700;
-
-    /* 圆角 */
-    --radius-sm: 0.5rem;
-    --radius-md: 0.75rem;
-    --radius-lg: 1rem;
-    --radius-xl: 1.5rem;
-
-    /* 旧变量兼容 */
-    --primary-color: #3245ff;
-    --secondary-color: #bc52ee;
-    --background-color: #ffffff;
-    --border-color: #e2e8f0;
-    --hover-color: rgba(50, 69, 255, 0.08);
-    --text-color: #1a1a1a;
+    --nav-width: 280px;
+    --toc-width: 256px;
+    --content-width: 880px;
+    --panel-padding: 18px;
 }
 
 [data-theme="dark"] {
-    /* Astro 暗色主题 */
-    --theme-accent: #bc52ee;
-    --theme-accent-secondary: #3245ff;
-    --theme-text-accent: #bc52ee;
-    --theme-text: #f1f5f9;
-    --theme-text-light: #94a3b8;
-    --theme-text-lighter: #64748b;
-    --theme-bg: #0d0f14;
-    --theme-bg-subtle: #17181c;
-    --theme-bg-offset: #23262f;
-    --theme-border: rgba(255, 255, 255, 0.1);
-    --theme-code-bg: #1a1d29;
-    --theme-code-color: #e2e8f0;
-    --theme-code-inline-bg: rgba(188, 82, 238, 0.15);
-    --theme-callout-bg: rgba(44, 44, 44, 0.4);
-    --theme-sidebar-bg: rgba(23, 24, 28, 0.8);
-    --theme-hover: rgba(188, 82, 238, 0.1);
+    color-scheme: dark;
+    --color-bg: #101418;
+    --color-panel: #151a20;
+    --color-panel-muted: #1d242c;
+    --color-text: #e5e7eb;
+    --color-text-muted: #a7b0bd;
+    --color-text-subtle: #748091;
+    --color-border: #2a333e;
+    --color-border-soft: #222a33;
+    --color-accent: #76a7ff;
+    --color-accent-strong: #9bbfff;
+    --color-accent-soft: rgba(118, 167, 255, 0.14);
+    --color-danger: #f97066;
+    --color-code-bg: #0f141a;
+    --color-code-text: #d9e1ec;
+    --color-shadow: rgba(0, 0, 0, 0.35);
 
-    /* 暗色主题阴影 */
-    --theme-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 12px rgba(188, 82, 238, 0.1);
-    --theme-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 24px rgba(188, 82, 238, 0.15);
-    --theme-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 36px rgba(188, 82, 238, 0.2);
-
-    /* 旧变量兼容 */
-    --primary-color: #bc52ee;
-    --secondary-color: #3245ff;
-    --background-color: #0d0f14;
-    --border-color: rgba(255, 255, 255, 0.1);
-    --hover-color: rgba(188, 82, 238, 0.1);
-    --text-color: #f1f5f9;
+    --theme-code-inline-bg: rgba(118, 167, 255, 0.12);
+    --theme-callout-bg: #1a2129;
 }
 
-html, body {
-    /* 覆盖 Obsidian 主题中可能设置的 overflow:hidden，确保页面可正常上下滚动 */
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    height: auto !important;
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+html {
+    background: var(--color-bg);
 }
 
 body {
-    color: var(--theme-text);
-    background-color: var(--theme-bg);
+    min-height: 100dvh;
+    color: var(--color-text);
+    background: var(--color-bg);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
 }
 
-/* 覆盖 Obsidian 内容容器的 overflow/height 限制，防止内容无法滚动 */
-.markdown-preview-view,
-.markdown-preview-sizer,
-.markdown-preview-section,
-.view-content,
-.workspace-leaf-content {
-    overflow: visible !important;
-    height: auto !important;
-    max-height: none !important;
+button,
+input {
+    font: inherit;
 }
 
-.my-status-bar {
-    display: flex;
-    position: fixed !important;
-    bottom: 0;
-    right: 0;
-    z-index: 99;
-}
-
-div > .has-list-bullet {
-    margin-top: -1em !important;
-}
-
-.toc-container {
-    position: fixed;
-    right: 20px;
-    top: 20px;
-    max-width: 300px;
-    max-height: 80vh;
-    overflow-y: auto;
-    background: var(--theme-bg);
-    padding: 15px;
-    border-radius: 5px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    z-index: 100;
-}
-
-.nav-sidebar {
-    width: var(--sidebar-width);
-    border-right: 1px solid var(--border-color);
-    background-color: var(--theme-sidebar-bg);
-    border-right: 1px solid var(--theme-border);
-}
-
-.toc-sidebar {
-    width: var(--sidebar-width);
-    border-left: 1px solid var(--theme-border);
-    background-color: var(--theme-sidebar-bg);
-}
-
-.folder-item {
-    cursor: pointer;
-    user-select: none;
-    padding: 4px 8px;
-    border-radius: 4px;
-}
-
-.folder-item:hover {
-    background-color: var(--hover-color);
-}
-
-.folder-icon {
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    margin-right: 8px;
-    transition: transform 0.2s;
-}
-
-.folder-open .folder-icon {
-    transform: rotate(90deg);
-}
-
-.folder-children {
-    margin-left: 24px;
-    height: 0;
-    overflow: hidden;
-    transition: height 0.3s ease;
-}
-
-.folder-open .folder-children {
-    height: auto;
-}
-
-@media screen and (max-width: 768px) {
-    .toc-container {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        max-width: 100%;
-        transform: translateY(-100%);
-        transition: transform 0.3s;
-    }
-
-    .toc-container.show {
-        transform: translateY(0);
-    }
-
-    .toc-toggle {
-        position: fixed;
-        top: 10px;
-        right: 10px;
-        z-index: 101;
-        padding: 8px;
-        border-radius: 4px;
-        background: var(--theme-bg);
-    }
-}
-
-@media (max-width: 1200px) {
-    :root {
-        --sidebar-width: 240px;
-    }
-}
-
-@media (max-width: 768px) {
-    .nav-sidebar, .toc-sidebar {
-        position: fixed;
-        top: 0;
-        height: 100vh;
-        background: var(--background-color);
-        z-index: 1000;
-        transform: translateX(-100%);
-        transition: transform 0.3s ease;
-    }
-    
-    .nav-sidebar.show {
-        transform: translateX(0);
-        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
-    }
-    
-    .toc-sidebar.show {
-        transform: translateX(0);
-        box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
-    }
-}
-
-/* 优化打印样式 */
-@media print {
-    .nav-sidebar, .toc-sidebar, .mobile-nav-toggle {
-        display: none;
-    }
-    
-    .content {
-        margin: 0;
-        padding: 0;
-        max-width: 100%;
-    }
-}
-
-/* 链接样式 */
 a {
-    color: var(--theme-text-accent);
-    text-decoration: none;
+    color: var(--color-accent);
 }
 
-a:hover {
-    text-decoration: underline;
-}
-
-/* Callout 样式 */
-.callout {
-    margin: 1rem 0;
-    padding: 1rem;
-    border-radius: 0.5rem;
-    border-left-width: 4px;
-    display: flex;
-    flex-direction: column;
-    background-color: var(--theme-callout-bg);
-    border: 1px solid var(--border-color);
-}
-
-.callout-title {
-    display: flex;
-    align-items: center;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-}
-
-.callout-icon-container {
-    margin-right: 0.5rem;
-}
-
-.callout-content {
-    margin-top: 0.5rem;
-}
-
-.callout-content > :first-child {
-    margin-top: 0;
-}
-
-.callout-content > :last-child {
-    margin-bottom: 0;
-}
-
-/* 移动端适配 */
-@media (max-width: 768px) {
-    .nav-sidebar {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: var(--theme-bg);
-        z-index: 1000;
-    }
-    
-    .nav-sidebar.show {
-        display: block;
-    }
-    
-    .mobile-nav-backdrop {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.5);
-        z-index: 999;
-    }
-    
-    .mobile-nav-backdrop.show {
-        display: block;
-    }
-}
-
-/* 代码块样式调整 */
-pre, code {
-    background-color: var(--theme-code-bg);
-    color: var(--theme-code-color);
-}
-
-/* 提示框样式调整 */
-.callout {
-    background-color: var(--theme-callout-bg);
-    border-left: 4px solid var(--theme-accent);
-}
-
-/* 防止某些元素的过渡效果 */
-button:focus, input:focus, .no-transition, 
-.no-transition * {
-    transition: transform var(--transition-speed) ease,
-                box-shadow var(--transition-speed) ease !important;
-}
-
-/* 避免特定元素的闪烁 */
-img, svg, video, canvas {
-    transition: none !important;
+::selection {
+    color: var(--color-text);
+    background: var(--color-accent-soft);
 }

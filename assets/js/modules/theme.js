@@ -1,5 +1,14 @@
 const STORAGE_KEY = 'sharenote-theme';
 
+function removeUploadedThemeStyles() {
+    document.querySelectorAll('link[href]').forEach(link => {
+        const href = link.getAttribute('href') || '';
+        if (href === '/static/theme.css' || href.endsWith('/static/theme.css')) {
+            link.remove();
+        }
+    });
+}
+
 export class ThemeManager {
     constructor() {
         this._theme = this._resolveInitialTheme();
@@ -34,6 +43,7 @@ export class ThemeManager {
 }
 
 export function initTheme() {
+    removeUploadedThemeStyles();
     const manager = new ThemeManager();
 
     // 绑定页面上所有带 data-theme-toggle 属性的按钮

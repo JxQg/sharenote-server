@@ -1,8 +1,12 @@
 const TREE_STATE_KEY = 'sharenote-doc-tree-state';
 
 function normalizeUrl(value) {
-    const path = (value || '/').split('#')[0].split('?')[0].replace(/\.html$/, '').replace(/\/+$/, '');
-    return path === '' ? '/index' : path;
+    const path = (value || '/')
+        .split('#')[0]
+        .split('?')[0]
+        .replace(/\.html$/, '')
+        .replace(/\/+$/, '');
+    return path === '' || path === '/' ? '/index' : path;
 }
 
 function getCurrentUrl() {
@@ -23,7 +27,8 @@ function saveTreeState(state) {
 
 function setFolderExpanded(folder, expanded) {
     folder.classList.toggle('collapsed', !expanded);
-    folder.querySelector('.folder-header')?.setAttribute('aria-expanded', String(expanded));
+    const button = folder.querySelector(':scope > .folder-header');
+    button?.setAttribute('aria-expanded', String(expanded));
 }
 
 function createFolderNode(item, state) {
@@ -39,15 +44,11 @@ function createFolderNode(item, state) {
     const toggle = document.createElement('span');
     toggle.className = 'folder-toggle';
     toggle.setAttribute('aria-hidden', 'true');
-    toggle.innerHTML = `
-        <svg class="folder-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="m9 18 6-6-6-6"></path>
-        </svg>
-    `;
+    toggle.textContent = '›';
 
     const title = document.createElement('span');
     title.className = 'folder-title';
-    title.textContent = item.title;
+    title.textContent = item.title || 'Untitled';
 
     header.appendChild(toggle);
     header.appendChild(title);
@@ -55,9 +56,7 @@ function createFolderNode(item, state) {
 
     const children = document.createElement('ul');
     children.className = 'tree-list';
-    (item.children || []).forEach(child => {
-        children.appendChild(createTreeNode(child, state));
-    });
+    (item.children || []).forEach(child => children.appendChild(createTreeNode(child, state)));
     li.appendChild(children);
 
     setFolderExpanded(li, state[li.dataset.path] !== false);
@@ -73,17 +72,23 @@ function createFolderNode(item, state) {
 
 function createDocumentNode(item) {
     const li = document.createElement('li');
-    li.className = 'tree-item';
+    li.className = 'tree-item tree-document';
 
     const link = document.createElement('a');
     link.href = item.url;
     link.className = 'tree-item-link';
-    link.dataset.path = item.path || item.title;
+    link.dataset.path = item.path || item.title || '';
+
+    const marker = document.createElement('span');
+    marker.className = 'doc-marker';
+    marker.setAttribute('aria-hidden', 'true');
+    marker.textContent = '•';
 
     const title = document.createElement('span');
     title.className = 'doc-title';
-    title.textContent = item.displayTitle || item.title;
+    title.textContent = item.displayTitle || item.title || 'Untitled';
 
+    link.appendChild(marker);
     link.appendChild(title);
     li.appendChild(link);
 
@@ -102,17 +107,16 @@ function createTreeNode(item, state) {
 
 function expandActiveParents(container) {
     const active = container.querySelector('.tree-item-link.active');
-    let current = active?.parentElement;
+    let current = active?.parentElement?.closest('.tree-folder');
     while (current) {
-        if (current.classList.contains('tree-folder')) {
-            setFolderExpanded(current, true);
-        }
+        setFolderExpanded(current, true);
         current = current.parentElement?.closest('.tree-folder');
     }
+    active?.scrollIntoView({ block: 'nearest' });
 }
 
 async function fetchDocTree() {
-    const response = await fetch('/api/doc-tree');
+    const response = await fetch('/api/doc-tree', { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error(`Failed to fetch doc tree: ${response.status}`);
     return response.json();
 }
@@ -121,10 +125,12 @@ export async function initDocTree() {
     const container = document.getElementById('doc-tree');
     if (!container) return;
 
+    container.innerHTML = '<div class="tree-empty">正在加载笔记...</div>';
+
     try {
         const data = await fetchDocTree();
         if (!Array.isArray(data) || data.length === 0) {
-            container.innerHTML = '<div class="tree-empty">暂无文档</div>';
+            container.innerHTML = '<div class="tree-empty">暂无笔记</div>';
             return;
         }
 
